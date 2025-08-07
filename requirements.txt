@@ -1,0 +1,13 @@
+transformers
+accelerate
+torch
+bitsandbytes
+requests
+PyMuPDF
+huggingface
+google
+arxiv
+scikit-learn
+evaluate
+peft
+datasets
