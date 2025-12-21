@@ -1,0 +1,62 @@
+### repo: C:\Users\kingb\Desktop\vscode\personal_vscode\tree_of_sm\Tree_of_SM\tinker-cookbook @ 62ba5c39dc6cb7eefacb8cac9a766ebb532aae21
+modules: tinker_cookbook
+-- repo-wide (vs HEAD, staged+unstaged) --
+diff --git a/tinker_cookbook/recipes/sl_basic.py b/tinker_cookbook/recipes/sl_basic.py
+index 5774248..c637764 100644
+--- a/tinker_cookbook/recipes/sl_basic.py
++++ b/tinker_cookbook/recipes/sl_basic.py
+@@ -10,7 +10,7 @@ import asyncio
+ 
+ 
+ def build_config_blueprint() -> chz.Blueprint[train.Config]:
+-    model_name = "meta-llama/Llama-3.1-8B"
++    model_name = "Qwen/Qwen3-235B-A22B-Instruct-2507"
+     renderer_name = model_info.get_recommended_renderer_name(model_name)
+     common_config = ChatDatasetBuilderCommonConfig(
+         model_name_for_tokenizer=model_name,
+@@ -20,20 +20,20 @@ def build_config_blueprint() -> chz.Blueprint[train.Config]:
+         train_on_what=TrainOnWhat.ALL_ASSISTANT_MESSAGES,
+     )
+     dataset = chat_datasets.NoRobotsBuilder(common_config=common_config)
+-    if 0:  # To swap in your own dataset:
++    if 1:  # To swap in your own dataset:
+         dataset = FromConversationFileBuilder(
+-            common_config=common_config, file_path="/path/to/your/dataset.jsonl"
++            common_config=common_config, file_path="C:/Users/kingb/Desktop/vscode/personal_vscode/tree_of_sm/Tree_of_SM/tuples_jsonl.jsonl"
+         )
+         # ^^^ Create a dataset from a JSONL file in the same format as
+         # tinker_cookbook/example_data/conversations.jsonl
+     return chz.Blueprint(train.Config).apply(
+         {
+-            "log_path": "/tmp/tinker-examples/sl_basic",
++            "log_path": "Tree_of_SM/sft_logs",
+             "model_name": model_name,
+             "dataset_builder": dataset,
+             "learning_rate": 2e-4,
+             "lr_schedule": "linear",
+-            "num_epochs": 1,
++            "num_epochs": 20,
+             "eval_every": 8,
+         }
+     )
+diff --git a/tinker_cookbook/supervised/train.py b/tinker_cookbook/supervised/train.py
+index b2d1187..825c527 100644
+--- a/tinker_cookbook/supervised/train.py
++++ b/tinker_cookbook/supervised/train.py
+@@ -216,6 +216,16 @@ async def main(config: Config):
+         )
+ 
+     dataset, maybe_test_dataset = config.dataset_builder()
++    #  Modified trying to use research tuples dataset 
++    # dataset, maybe_test_dataset = config.dataset_builder(
++
++    #     file_path="./tuples_jsonl.jsonl",
++    #     test_size=0,
++    #     shuffle_seed=0,
++    #     common_config=ChatDatasetBuilderCommonConfig(
++    #         train_on_what=TrainOnWhat.ALL_ASSISTANT_MESSAGES,
++    #     ),
++    # )
+     n_batches = len(dataset)
+     total_steps = n_batches * config.num_epochs
+     progress_denominator = total_steps if total_steps > 0 else 1
